@@ -5,8 +5,8 @@
 - Sinh viên: Trần Thanh Vỹ — RS183137
 - Đề tài: TicketDesk — hệ thống quản lý yêu cầu hỗ trợ
 - Repository: https://github.com/TranThanhVyyy/ticket
-- Nhánh nghiệm thu: `feat/complete-must-requirements`
-- Commit nghiệm thu hiện tại: `72aaf78`
+- Nhánh chính thức: `main`
+- Commit nghiệm thu hiện tại: `5bcd6bb` (merge commit của PR #2)
 - Giáo trình tham chiếu: Rainscales Full-stack Python/Django 2026, bản workspace tại `reports/FINAL_SUBMISSION_CURRICULUM/00_DoiChieuGiaoTrinh/`
 
 ## 2. Kiến trúc thực tế
