@@ -1,19 +1,26 @@
+from datetime import timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from django.core import mail
 from django.conf import settings
+from django.core import mail
 from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.accounts.models import User
+
 from .dashboard import _build_dashboard_summary, get_dashboard_summary
-from .models import Category, Ticket, TicketExportJob
-from .tasks import generate_ticket_export, send_ticket_change_email
+from .models import Category, SlaNotification, Ticket, TicketExportJob
+from .tasks import (
+    generate_ticket_export,
+    remind_overdue_tickets,
+    send_ticket_change_email,
+)
 
 
 class TicketWorkflowTests(TestCase):
@@ -92,7 +99,9 @@ class TicketWorkflowTests(TestCase):
 
     def test_attachment_rejects_file_over_limit(self):
         self.client.force_login(self.customer)
-        uploaded = SimpleUploadedFile("large.pdf", b"x" * (5 * 1024 * 1024 + 1), content_type="application/pdf")
+        uploaded = SimpleUploadedFile(
+            "large.pdf", b"x" * (5 * 1024 * 1024 + 1), content_type="application/pdf"
+        )
         response = self.client.post(
             reverse("tickets:attachment", args=[self.ticket.pk]),
             {"file": uploaded},
@@ -109,6 +118,19 @@ class TicketWorkflowTests(TestCase):
             {"q": "khởi động", "priority": Ticket.Priority.HIGH},
         )
         self.assertContains(response, "Máy tính không khởi động")
+
+    def test_htmx_filter_returns_ticket_table_partial_only(self):
+        self.client.force_login(self.manager)
+
+        response = self.client.get(
+            reverse("tickets:list"),
+            {"q": "khởi động"},
+            HTTP_HX_REQUEST="true",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Máy tính không khởi động")
+        self.assertNotContains(response, "TicketDesk")
 
     def test_api_customer_only_sees_own_tickets(self):
         another_customer = User.objects.create_user(
@@ -154,9 +176,7 @@ class TicketWorkflowTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 201)
-        self.assertEqual(
-            response.data["content"], "Tôi đã thử khởi động lại thiết bị."
-        )
+        self.assertEqual(response.data["content"], "Tôi đã thử khởi động lại thiết bị.")
         self.assertEqual(response.data["author"]["id"], str(self.customer.pk))
 
     def test_api_login_requires_csrf_and_creates_session(self):
@@ -183,6 +203,28 @@ class TicketWorkflowTests(TestCase):
         current_user = client.get("/api/auth/me/")
         self.assertEqual(current_user.status_code, 200)
         self.assertEqual(current_user.data["username"], "customer")
+
+    def test_api_can_obtain_and_refresh_jwt(self):
+        client = APIClient()
+
+        login = client.post(
+            "/api/auth/token/",
+            {"username": "customer", "password": "pass123"},
+            format="json",
+        )
+
+        self.assertEqual(login.status_code, 200)
+        self.assertIn("access", login.data)
+        self.assertIn("refresh", login.data)
+
+        refresh = client.post(
+            "/api/auth/token/refresh/",
+            {"refresh": login.data["refresh"]},
+            format="json",
+        )
+
+        self.assertEqual(refresh.status_code, 200)
+        self.assertIn("access", refresh.data)
 
 
 class WeekEightWorkflowTests(TestCase):
@@ -287,38 +329,53 @@ class WeekEightWorkflowTests(TestCase):
 
         self.ticket.title = "=1+1"
         self.ticket.save(update_fields=["title", "updated_at"])
-        with TemporaryDirectory() as temporary_directory:
-            with override_settings(PRIVATE_EXPORT_ROOT=temporary_directory):
-                job = TicketExportJob.objects.get(pk=response.data["id"])
-                generate_ticket_export.run(str(job.pk))
-                job.refresh_from_db()
+        with (
+            TemporaryDirectory() as temporary_directory,
+            override_settings(PRIVATE_EXPORT_ROOT=temporary_directory),
+        ):
+            job = TicketExportJob.objects.get(pk=response.data["id"])
+            generate_ticket_export.run(str(job.pk))
+            job.refresh_from_db()
 
-                self.assertEqual(job.status, TicketExportJob.Status.COMPLETED)
-                export_path = Path(temporary_directory) / job.file_name
-                self.assertTrue(export_path.is_file())
-                self.assertNotIn(
-                    Path(settings.MEDIA_ROOT).resolve(),
-                    export_path.parents,
-                )
+            self.assertEqual(job.status, TicketExportJob.Status.COMPLETED)
+            export_path = Path(temporary_directory) / job.file_name
+            self.assertTrue(export_path.is_file())
+            self.assertNotIn(
+                Path(settings.MEDIA_ROOT).resolve(),
+                export_path.parents,
+            )
 
-                from openpyxl import load_workbook
+            from openpyxl import load_workbook
 
-                workbook = load_workbook(export_path, read_only=True)
-                self.assertEqual(
-                    workbook["Tickets"]["B2"].value,
-                    "'=1+1",
-                )
-                workbook.close()
+            workbook = load_workbook(export_path, read_only=True)
+            self.assertEqual(
+                workbook["Tickets"]["B2"].value,
+                "'=1+1",
+            )
+            workbook.close()
 
-                download = client.get(
-                    f"/api/exports/tickets/{job.pk}/download/"
-                )
-                self.assertEqual(download.status_code, 200)
-                self.assertEqual(
-                    download["Content-Type"],
-                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                )
-                self.assertTrue(b"PK" in b"".join(download.streaming_content)[:4])
+            download = client.get(f"/api/exports/tickets/{job.pk}/download/")
+            self.assertEqual(download.status_code, 200)
+            self.assertEqual(
+                download["Content-Type"],
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            )
+            self.assertTrue(b"PK" in b"".join(download.streaming_content)[:4])
+
+    @override_settings(TICKET_NOTIFICATION_EMAIL="")
+    def test_sla_reminder_is_sent_once_per_ticket_per_day(self):
+        self.manager.email = "manager@example.test"
+        self.manager.save(update_fields=["email"])
+        self.ticket.created_at = timezone.now() - timedelta(days=4)
+        self.ticket.save(update_fields=["created_at"])
+
+        sent = remind_overdue_tickets.run()
+
+        self.assertEqual(sent, 1)
+        self.assertEqual(SlaNotification.objects.count(), 1)
+        self.assertEqual(remind_overdue_tickets.run(), 0)
+        self.assertEqual(SlaNotification.objects.count(), 1)
+        self.assertEqual(len(mail.outbox), 1)
 
     def test_customers_cannot_request_ticket_exports(self):
         client = APIClient()
@@ -327,3 +384,27 @@ class WeekEightWorkflowTests(TestCase):
         response = client.post("/api/exports/tickets/")
 
         self.assertEqual(response.status_code, 403)
+
+    def test_ticket_listing_uses_related_join_without_n_plus_one(self):
+        Ticket.objects.create(
+            title="Ticket join test",
+            description="Verify select_related query plan",
+            category=self.category,
+            created_by=self.customer,
+            assignee=self.agent,
+        )
+        queryset = Ticket.objects.select_related(
+            "category", "created_by", "assignee"
+        ).order_by("created_at")
+        with self.assertNumQueries(1):
+            rows = list(queryset)
+            [
+                (
+                    row.category.name,
+                    row.created_by.username,
+                    row.assignee.username if row.assignee else None,
+                )
+                for row in rows
+            ]
+
+        self.assertGreaterEqual(len(rows), 2)

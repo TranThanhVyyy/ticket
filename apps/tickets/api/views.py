@@ -9,8 +9,8 @@ from django.shortcuts import get_object_or_404
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.generics import ListAPIView
-from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.pagination import PageNumberPagination
+from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -45,10 +45,12 @@ class TicketViewSet(viewsets.ModelViewSet):
     pagination_class = TicketPagination
 
     def get_queryset(self):
+        if not hasattr(self.request, "user") or not getattr(
+            self.request.user, "is_authenticated", False
+        ):
+            return Ticket.objects.none()
         queryset = (
-            Ticket.objects.select_related(
-                "category", "assignee", "created_by"
-            )
+            Ticket.objects.select_related("category", "assignee", "created_by")
             .prefetch_related("comments__author", "attachments")
             .all()
         )
@@ -81,12 +83,14 @@ class TicketViewSet(viewsets.ModelViewSet):
 
     def get_serializer(self, *args, **kwargs):
         serializer = super().get_serializer(*args, **kwargs)
-        if self.action == "create":
-            serializer.fields.pop("status", None)
-            serializer.fields.pop("assignee_id", None)
-        elif (
+        if self.action == "create" or (
             self.action in ["update", "partial_update"]
-            and self.request.user.role == User.Role.CUSTOMER
+            and getattr(
+                getattr(self.request, "user", None),
+                "role",
+                None,
+            )
+            == User.Role.CUSTOMER
         ):
             serializer.fields.pop("status", None)
             serializer.fields.pop("assignee_id", None)
@@ -193,7 +197,9 @@ class TicketViewSet(viewsets.ModelViewSet):
             )
         if ticket.status != Ticket.Status.RESOLVED:
             return Response(
-                {"detail": "Chỉ có thể đóng ticket khi ticket đã ở trạng thái Đã xử lý."},
+                {
+                    "detail": "Chỉ có thể đóng ticket khi ticket đã ở trạng thái Đã xử lý."
+                },
                 status=status.HTTP_400_BAD_REQUEST,
             )
         ticket.status = Ticket.Status.CLOSED
@@ -299,7 +305,6 @@ class TicketExportDownloadView(APIView):
             as_attachment=True,
             filename=job.file_name,
             content_type=(
-                "application/vnd.openxmlformats-officedocument."
-                "spreadsheetml.sheet"
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
             ),
         )

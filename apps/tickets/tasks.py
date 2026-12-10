@@ -11,7 +11,7 @@ from openpyxl import Workbook
 
 from apps.accounts.models import User
 
-from .models import Ticket, TicketExportJob
+from .models import SlaNotification, Ticket, TicketExportJob
 
 logger = logging.getLogger(__name__)
 
@@ -41,10 +41,7 @@ def send_ticket_change_email(
     recipients = {
         user.email.strip()
         for user in (ticket.created_by, ticket.assignee)
-        if user
-        and str(user.pk) != actor_id
-        and user.email
-        and user.email.strip()
+        if user and str(user.pk) != actor_id and user.email and user.email.strip()
     }
     if settings.TICKET_NOTIFICATION_EMAIL:
         recipients.add(settings.TICKET_NOTIFICATION_EMAIL)
@@ -183,9 +180,7 @@ def generate_ticket_export(self, job_id: str) -> str:
 
 @shared_task
 def cleanup_expired_ticket_exports() -> int:
-    cutoff = timezone.now() - timedelta(
-        days=settings.TICKET_EXPORT_RETENTION_DAYS
-    )
+    cutoff = timezone.now() - timedelta(days=settings.TICKET_EXPORT_RETENTION_DAYS)
     expired_jobs = TicketExportJob.objects.filter(
         status__in=[TicketExportJob.Status.COMPLETED, TicketExportJob.Status.FAILED],
         created_at__lt=cutoff,
@@ -200,7 +195,9 @@ def cleanup_expired_ticket_exports() -> int:
                 raise ValueError("Unexpected export file name in database.")
             export_path = (export_root / file_name).resolve()
             if export_path.parent != export_root:
-                raise ValueError("Export path must stay inside the private export folder.")
+                raise ValueError(
+                    "Export path must stay inside the private export folder."
+                )
             export_path.unlink(missing_ok=True)
         job.delete()
         deleted += 1
@@ -210,3 +207,60 @@ def cleanup_expired_ticket_exports() -> int:
         extra={"event": "ticket_exports_cleaned", "row_count": deleted},
     )
     return deleted
+
+
+@shared_task(
+    autoretry_for=(OSError, smtplib.SMTPException),
+    retry_backoff=True,
+    max_retries=3,
+)
+def remind_overdue_tickets() -> int:
+    cutoff = timezone.now() - timedelta(days=3)
+    today = timezone.localdate()
+    overdue = (
+        Ticket.objects.filter(status=Ticket.Status.NEW, created_at__lt=cutoff)
+        .exclude(sla_notifications__notified_for_date=today)
+        .select_related("created_by", "assignee")
+        .distinct()
+    )
+    recipients = list(
+        User.objects.filter(role=User.Role.MANAGER)
+        .exclude(email="")
+        .values_list("email", flat=True)
+    )
+    if not recipients:
+        logger.info(
+            "sla_reminder_skipped",
+            extra={"event": "sla_reminder_skipped", "reason": "no_manager_email"},
+        )
+        return 0
+
+    sent_count = 0
+    for ticket in overdue.iterator():
+        notified, created = SlaNotification.objects.get_or_create(
+            ticket=ticket,
+            notified_for_date=today,
+            defaults={"recipient_count": len(recipients)},
+        )
+        if not created:
+            continue
+        sent = send_mail(
+            subject=f"[TicketDesk] Ticket quá hạn #{str(ticket.pk)[:8]}",
+            message=(
+                f"Ticket “{ticket.title}” đã ở trạng thái Mới quá 3 ngày "
+                "chưa được xử lý."
+            ),
+            from_email=settings.DEFAULT_FROM_EMAIL,
+            recipient_list=recipients,
+            fail_silently=False,
+        )
+        if sent:
+            sent_count += 1
+        else:
+            notified.delete()
+
+    logger.info(
+        "sla_reminder_completed",
+        extra={"event": "sla_reminder_completed", "row_count": sent_count},
+    )
+    return sent_count

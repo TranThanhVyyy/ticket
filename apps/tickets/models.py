@@ -1,4 +1,5 @@
 import uuid
+
 from django.conf import settings
 from django.db import models
 
@@ -29,12 +30,8 @@ class Ticket(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     title = models.CharField("Tiêu đề", max_length=200)
     description = models.TextField("Mô tả")
-    status = models.CharField(
-        max_length=20, choices=Status.choices, default=Status.NEW
-    )
-    priority = models.IntegerField(
-        choices=Priority.choices, default=Priority.MEDIUM
-    )
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.NEW)
+    priority = models.IntegerField(choices=Priority.choices, default=Priority.MEDIUM)
     category = models.ForeignKey(
         Category,
         on_delete=models.PROTECT,
@@ -59,6 +56,9 @@ class Ticket(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+        indexes = [
+            models.Index(fields=["status", "-created_at"], name="ticket_status_created_idx"),
+        ]
 
     def __str__(self) -> str:
         return f"#{str(self.id)[:8]} {self.title}"
@@ -128,3 +128,24 @@ class TicketExportJob(models.Model):
 
     def __str__(self) -> str:
         return f"Ticket export {self.id} ({self.status})"
+
+
+class SlaNotification(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    ticket = models.ForeignKey(
+        Ticket,
+        on_delete=models.CASCADE,
+        related_name="sla_notifications",
+    )
+    notified_for_date = models.DateField()
+    recipient_count = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["ticket", "notified_for_date"],
+                name="unique_ticket_sla_notification_per_day",
+            )
+        ]

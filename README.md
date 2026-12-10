@@ -1,90 +1,89 @@
 # TicketDesk
 
-TicketDesk is a support-ticket application built with Django and Django REST
-Framework, with a React frontend. Django provides session authentication,
-role-based access, ticket APIs, and database access.
+TicketDesk là hệ thống quản lý yêu cầu hỗ trợ nội bộ dùng Django Template + HTMX.
 
-## Local setup on Windows
+## Công nghệ
 
-1. Create a Python environment and install backend dependencies:
+- Python 3.12
+- Django 5.2
+- Django REST Framework 3.16
+- PostgreSQL 16
+- Redis 7
+- Celery Worker và Celery Beat
+- HTMX và HTML/CSS/JavaScript tối thiểu
+- Docker Compose
+- JWT access/refresh để hỗ trợ REST API
 
-   ```powershell
-   py -m venv .venv
-   .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-   ```
+## Chức năng
 
-2. Create a local environment file and configure it:
+- Đăng nhập/đăng xuất bằng Django Session.
+- Ba vai trò Customer, Agent và Manager.
+- Tạo, xem, sửa, xóa, tìm kiếm, lọc và phân trang ticket.
+- Gán ticket, chuyển trạng thái, đóng ticket.
+- Bình luận và đính kèm tệp tối đa 5 MB.
+- Dashboard thống kê.
+- Xuất Excel chạy nền.
+- Email thông báo khi ticket thay đổi.
+- SLA reminder quét ticket mới quá 3 ngày mỗi ngày.
+- Cache dashboard và JSON logging.
 
-   ```powershell
-   Copy-Item .env.example .env
-   ```
-
-   Set a unique `SECRET_KEY` in `.env` (for example, generate one with
-   `python -c "import secrets; print(secrets.token_urlsafe(50))"`). Configure
-   `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, and `DB_PORT` for PostgreSQL.
-   Never commit `.env` or paste its values into source files.
-
-3. Apply migrations and start Django:
-
-   ```powershell
-   .\.venv\Scripts\python.exe manage.py migrate
-   .\.venv\Scripts\python.exe manage.py runserver
-   ```
-
-4. In a separate terminal, start the React development server:
-
-   ```powershell
-   Set-Location frontend
-   npm install
-   npm run dev
-   ```
-
-   Open `http://127.0.0.1:5173`. Vite proxies `/api/` requests to Django on
-   port 8000. To serve the built frontend through Django instead, run
-   `npm run build` in `frontend/`.
-
-## Checks
-
-Run the backend tests with the isolated SQLite test settings:
+## Khởi chạy local
 
 ```powershell
-.\.venv\Scripts\python.exe manage.py test apps.tickets.tests --settings=config.settings.test
+py -3.12 -m venv .venv312
+.\.venv312\Scripts\Activate.ps1
+pip install -r requirements.txt
+Copy-Item .env.example .env
+python manage.py migrate
+python manage.py runserver
 ```
 
-Run the frontend checks from `frontend/`:
+Mở `http://127.0.0.1:8000/accounts/login/`.
+
+## Khởi chạy Docker Compose
 
 ```powershell
-npm run build
-npm run lint
+Copy-Item .env.example .env
+docker compose up -d --build
+docker compose run --rm web python manage.py migrate
 ```
 
-The test settings use an in-memory SQLite database and do not modify the
-development PostgreSQL database.
+Các service:
 
-## Background tasks
+- web: `http://127.0.0.1:8000`
+- db: PostgreSQL 16
+- redis: Redis 7
+- worker: Celery worker
+- beat: Celery Beat
 
-The Celery worker and Beat scheduler require Redis. Set `REDIS_URL`, start
-Redis, then run these commands from the project directory in separate
-terminals:
+## Kiểm thử
 
 ```powershell
-.\.venv\Scripts\celery.exe -A config worker --pool=solo --loglevel=INFO
-.\.venv\Scripts\celery.exe -A config beat --loglevel=INFO
+python -m pytest -q
+python -m coverage report --show-missing
+ruff check .
+docker compose config
+docker compose ps
 ```
 
-Development email uses the console backend by default. Configure SMTP only
-through environment variables when needed. The dashboard uses an in-memory
-cache unless `CACHE_REDIS_URL` is configured.
+API Swagger: `http://127.0.0.1:8000/api/docs/`
 
-## Weekly evidence
+## Cấu trúc chính
 
-The notes in `docs/weekly-evidence/` map current source code to internship
-weeks 4–8. They were recorded on 2026-12-10 as a retrospective backfill and
-are not historical weekly snapshots. Local Word reports and demo screenshots
-are excluded from Git because they contain student information.
+- `apps/accounts/`: tài khoản, vai trò, đăng nhập.
+- `apps/tickets/`: model, view, API, task, dashboard, test.
+- `templates/`: Django Template server-rendered.
+- `apps/tickets/static/tickets/`: CSS tĩnh.
+- `tools/benchmark_postgresql.py`: benchmark PostgreSQL 10.000 ticket bằng rollback.
 
-## Repository hygiene
+## React và lịch sử kiến trúc
 
-`.env`, Python environments, generated frontend assets, uploaded media, and
-private exports are excluded by `.gitignore`. Review `git status` before
-committing and do not add credentials or private user data.
+Phiên bản trước từng có React frontend. React đã được loại khỏi luồng chính thức
+theo yêu cầu Django Template + HTMX. Không xóa lịch sử Git; các commit React
+vẫn có thể xem trong lịch sử repository.
+
+## Cấu hình bảo mật
+
+Không commit `.env`, token, mật khẩu SMTP hoặc khóa bí mật. Chỉ commit
+`.env.example` với giá trị giả. `SECRET_KEY`, database và Redis đều lấy qua biến
+môi trường.
