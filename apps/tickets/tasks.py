@@ -41,10 +41,7 @@ def send_ticket_change_email(
     recipients = {
         user.email.strip()
         for user in (ticket.created_by, ticket.assignee)
-        if user
-        and str(user.pk) != actor_id
-        and user.email
-        and user.email.strip()
+        if user and str(user.pk) != actor_id and user.email and user.email.strip()
     }
     if settings.TICKET_NOTIFICATION_EMAIL:
         recipients.add(settings.TICKET_NOTIFICATION_EMAIL)
@@ -183,9 +180,7 @@ def generate_ticket_export(self, job_id: str) -> str:
 
 @shared_task
 def cleanup_expired_ticket_exports() -> int:
-    cutoff = timezone.now() - timedelta(
-        days=settings.TICKET_EXPORT_RETENTION_DAYS
-    )
+    cutoff = timezone.now() - timedelta(days=settings.TICKET_EXPORT_RETENTION_DAYS)
     expired_jobs = TicketExportJob.objects.filter(
         status__in=[TicketExportJob.Status.COMPLETED, TicketExportJob.Status.FAILED],
         created_at__lt=cutoff,
@@ -200,7 +195,9 @@ def cleanup_expired_ticket_exports() -> int:
                 raise ValueError("Unexpected export file name in database.")
             export_path = (export_root / file_name).resolve()
             if export_path.parent != export_root:
-                raise ValueError("Export path must stay inside the private export folder.")
+                raise ValueError(
+                    "Export path must stay inside the private export folder."
+                )
             export_path.unlink(missing_ok=True)
         job.delete()
         deleted += 1

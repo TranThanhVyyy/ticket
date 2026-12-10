@@ -1,6 +1,9 @@
 from django import forms
+
 from apps.accounts.models import User
+
 from .models import Attachment, Comment, Ticket
+
 
 class TicketCreateForm(forms.ModelForm):
     class Meta:
@@ -12,6 +15,7 @@ class TicketCreateForm(forms.ModelForm):
             "category": forms.Select(attrs={"class": "form-select"}),
             "priority": forms.Select(attrs={"class": "form-select"}),
         }
+
 
 class TicketUpdateForm(forms.ModelForm):
     class Meta:
@@ -28,11 +32,11 @@ class TicketUpdateForm(forms.ModelForm):
 
     def __init__(self, *args, user=None, **kwargs):
         super().__init__(*args, **kwargs)
-        
+
         self.fields["assignee"].queryset = User.objects.filter(
             role__in=[User.Role.AGENT, User.Role.MANAGER]
         )
-        
+
         if user and user.role == User.Role.CUSTOMER:
             self.fields.pop("status")
             self.fields.pop("assignee")
@@ -44,13 +48,27 @@ class CommentForm(forms.ModelForm):
         fields = ["content"]
         widgets = {
             "content": forms.Textarea(
-                attrs={"class": "form-control", "rows": 3, "placeholder": "Nhập nội dung trao đổi..."}
+                attrs={
+                    "class": "form-control",
+                    "rows": 3,
+                    "placeholder": "Nhập nội dung trao đổi...",
+                }
             )
         }
 
 
 class AttachmentForm(forms.ModelForm):
-    ALLOWED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".gif", ".pdf", ".doc", ".docx", ".txt", ".xlsx"}
+    ALLOWED_EXTENSIONS = {
+        ".jpg",
+        ".jpeg",
+        ".png",
+        ".gif",
+        ".pdf",
+        ".doc",
+        ".docx",
+        ".txt",
+        ".xlsx",
+    }
     MAX_SIZE = 5 * 1024 * 1024
 
     class Meta:

@@ -1,4 +1,8 @@
 from django.urls import path
+from rest_framework_simplejwt.views import (
+    TokenObtainPairView,
+    TokenRefreshView,
+)
 
 from .api import (
     CsrfTokenView,
@@ -10,6 +14,8 @@ from .api import (
 app_name = "accounts_api"
 
 urlpatterns = [
+    path("token/", TokenObtainPairView.as_view(), name="token"),
+    path("token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
     path("csrf/", CsrfTokenView.as_view(), name="csrf"),
     path("login/", SessionLoginView.as_view(), name="login"),
     path("logout/", SessionLogoutView.as_view(), name="logout"),

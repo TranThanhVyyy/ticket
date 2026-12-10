@@ -1,9 +1,10 @@
 from django.contrib.auth.mixins import AccessMixin
 from django.core.exceptions import PermissionDenied
-from apps.accounts.models import User
+
 
 class RoleRequiredMixin(AccessMixin):
     """Yêu cầu người dùng đăng nhập và thuộc danh sách role được phép."""
+
     allowed_roles: list[str] = []
 
     def dispatch(self, request, *args, **kwargs):

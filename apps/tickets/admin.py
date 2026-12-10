@@ -1,4 +1,5 @@
 from django.contrib import admin
+
 from apps.tickets.models import Category, Comment, Ticket
 
 

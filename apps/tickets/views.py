@@ -1,9 +1,10 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.db.models import Q
 from django.core.exceptions import PermissionDenied
+from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
+from django.views import View
 from django.views.generic import (
     CreateView,
     DeleteView,
@@ -11,10 +12,10 @@ from django.views.generic import (
     ListView,
     UpdateView,
 )
-from django.views import View
 
 from apps.accounts.mixins import RoleRequiredMixin
 from apps.accounts.models import User
+
 from .dashboard import get_dashboard_summary
 from .forms import AttachmentForm, CommentForm, TicketCreateForm, TicketUpdateForm
 from .models import Ticket
@@ -23,6 +24,7 @@ from .services import queue_ticket_change_email
 
 class TicketQuerysetMixin:
     """Đảm bảo khách hàng chỉ truy vấn được ticket của chính mình, tránh lỗi IDOR."""
+
     def get_queryset(self):
         qs = Ticket.objects.select_related("category", "assignee", "created_by")
         if self.request.user.role == User.Role.CUSTOMER:
@@ -115,8 +117,11 @@ class TicketUpdateView(LoginRequiredMixin, TicketQuerysetMixin, UpdateView):
 
     def dispatch(self, request, *args, **kwargs):
         ticket = self.get_object()
-        
-        if request.user.role == User.Role.CUSTOMER and ticket.status == Ticket.Status.CLOSED:
+
+        if (
+            request.user.role == User.Role.CUSTOMER
+            and ticket.status == Ticket.Status.CLOSED
+        ):
             raise PermissionDenied("Ticket đã đóng, không thể chỉnh sửa.")
         return super().dispatch(request, *args, **kwargs)
 
@@ -205,7 +210,9 @@ class TicketResolveView(LoginRequiredMixin, TicketQuerysetMixin, View):
     def post(self, request, pk):
         ticket = get_object_or_404(self.get_queryset(), pk=pk)
         if request.user.role not in [User.Role.AGENT, User.Role.MANAGER]:
-            raise PermissionDenied("Chỉ nhân viên hỗ trợ hoặc quản lý mới được chuyển sang Đã xử lý.")
+            raise PermissionDenied(
+                "Chỉ nhân viên hỗ trợ hoặc quản lý mới được chuyển sang Đã xử lý."
+            )
         ticket.status = Ticket.Status.RESOLVED
         ticket.save(update_fields=["status", "updated_at"])
         queue_ticket_change_email(ticket.pk, request.user.pk, "đã được xử lý")
@@ -219,9 +226,13 @@ class TicketCloseView(LoginRequiredMixin, TicketQuerysetMixin, View):
         is_creator = ticket.created_by == request.user
         is_manager = request.user.role == User.Role.MANAGER
         if not (is_creator or is_manager):
-            raise PermissionDenied("Chỉ người tạo ticket hoặc quản lý mới được đóng ticket.")
+            raise PermissionDenied(
+                "Chỉ người tạo ticket hoặc quản lý mới được đóng ticket."
+            )
         if ticket.status != Ticket.Status.RESOLVED:
-            raise PermissionDenied("Chỉ có thể đóng ticket khi ticket đã ở trạng thái Đã xử lý.")
+            raise PermissionDenied(
+                "Chỉ có thể đóng ticket khi ticket đã ở trạng thái Đã xử lý."
+            )
         ticket.status = Ticket.Status.CLOSED
         ticket.save(update_fields=["status", "updated_at"])
         queue_ticket_change_email(ticket.pk, request.user.pk, "đã được đóng")

@@ -1,4 +1,5 @@
 import uuid
+
 from django.conf import settings
 from django.db import models
 
@@ -29,12 +30,8 @@ class Ticket(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     title = models.CharField("Tiêu đề", max_length=200)
     description = models.TextField("Mô tả")
-    status = models.CharField(
-        max_length=20, choices=Status.choices, default=Status.NEW
-    )
-    priority = models.IntegerField(
-        choices=Priority.choices, default=Priority.MEDIUM
-    )
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.NEW)
+    priority = models.IntegerField(choices=Priority.choices, default=Priority.MEDIUM)
     category = models.ForeignKey(
         Category,
         on_delete=models.PROTECT,

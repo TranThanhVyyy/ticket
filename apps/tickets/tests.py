@@ -2,8 +2,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from django.core import mail
 from django.conf import settings
+from django.core import mail
 from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
@@ -11,6 +11,7 @@ from django.urls import reverse
 from rest_framework.test import APIClient
 
 from apps.accounts.models import User
+
 from .dashboard import _build_dashboard_summary, get_dashboard_summary
 from .models import Category, Ticket, TicketExportJob
 from .tasks import generate_ticket_export, send_ticket_change_email
@@ -92,7 +93,9 @@ class TicketWorkflowTests(TestCase):
 
     def test_attachment_rejects_file_over_limit(self):
         self.client.force_login(self.customer)
-        uploaded = SimpleUploadedFile("large.pdf", b"x" * (5 * 1024 * 1024 + 1), content_type="application/pdf")
+        uploaded = SimpleUploadedFile(
+            "large.pdf", b"x" * (5 * 1024 * 1024 + 1), content_type="application/pdf"
+        )
         response = self.client.post(
             reverse("tickets:attachment", args=[self.ticket.pk]),
             {"file": uploaded},
@@ -154,9 +157,7 @@ class TicketWorkflowTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 201)
-        self.assertEqual(
-            response.data["content"], "Tôi đã thử khởi động lại thiết bị."
-        )
+        self.assertEqual(response.data["content"], "Tôi đã thử khởi động lại thiết bị.")
         self.assertEqual(response.data["author"]["id"], str(self.customer.pk))
 
     def test_api_login_requires_csrf_and_creates_session(self):
@@ -183,6 +184,28 @@ class TicketWorkflowTests(TestCase):
         current_user = client.get("/api/auth/me/")
         self.assertEqual(current_user.status_code, 200)
         self.assertEqual(current_user.data["username"], "customer")
+
+    def test_api_can_obtain_and_refresh_jwt(self):
+        client = APIClient()
+
+        login = client.post(
+            "/api/auth/token/",
+            {"username": "customer", "password": "pass123"},
+            format="json",
+        )
+
+        self.assertEqual(login.status_code, 200)
+        self.assertIn("access", login.data)
+        self.assertIn("refresh", login.data)
+
+        refresh = client.post(
+            "/api/auth/token/refresh/",
+            {"refresh": login.data["refresh"]},
+            format="json",
+        )
+
+        self.assertEqual(refresh.status_code, 200)
+        self.assertIn("access", refresh.data)
 
 
 class WeekEightWorkflowTests(TestCase):
@@ -287,38 +310,38 @@ class WeekEightWorkflowTests(TestCase):
 
         self.ticket.title = "=1+1"
         self.ticket.save(update_fields=["title", "updated_at"])
-        with TemporaryDirectory() as temporary_directory:
-            with override_settings(PRIVATE_EXPORT_ROOT=temporary_directory):
-                job = TicketExportJob.objects.get(pk=response.data["id"])
-                generate_ticket_export.run(str(job.pk))
-                job.refresh_from_db()
+        with (
+            TemporaryDirectory() as temporary_directory,
+            override_settings(PRIVATE_EXPORT_ROOT=temporary_directory),
+        ):
+            job = TicketExportJob.objects.get(pk=response.data["id"])
+            generate_ticket_export.run(str(job.pk))
+            job.refresh_from_db()
 
-                self.assertEqual(job.status, TicketExportJob.Status.COMPLETED)
-                export_path = Path(temporary_directory) / job.file_name
-                self.assertTrue(export_path.is_file())
-                self.assertNotIn(
-                    Path(settings.MEDIA_ROOT).resolve(),
-                    export_path.parents,
-                )
+            self.assertEqual(job.status, TicketExportJob.Status.COMPLETED)
+            export_path = Path(temporary_directory) / job.file_name
+            self.assertTrue(export_path.is_file())
+            self.assertNotIn(
+                Path(settings.MEDIA_ROOT).resolve(),
+                export_path.parents,
+            )
 
-                from openpyxl import load_workbook
+            from openpyxl import load_workbook
 
-                workbook = load_workbook(export_path, read_only=True)
-                self.assertEqual(
-                    workbook["Tickets"]["B2"].value,
-                    "'=1+1",
-                )
-                workbook.close()
+            workbook = load_workbook(export_path, read_only=True)
+            self.assertEqual(
+                workbook["Tickets"]["B2"].value,
+                "'=1+1",
+            )
+            workbook.close()
 
-                download = client.get(
-                    f"/api/exports/tickets/{job.pk}/download/"
-                )
-                self.assertEqual(download.status_code, 200)
-                self.assertEqual(
-                    download["Content-Type"],
-                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                )
-                self.assertTrue(b"PK" in b"".join(download.streaming_content)[:4])
+            download = client.get(f"/api/exports/tickets/{job.pk}/download/")
+            self.assertEqual(download.status_code, 200)
+            self.assertEqual(
+                download["Content-Type"],
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            )
+            self.assertTrue(b"PK" in b"".join(download.streaming_content)[:4])
 
     def test_customers_cannot_request_ticket_exports(self):
         client = APIClient()

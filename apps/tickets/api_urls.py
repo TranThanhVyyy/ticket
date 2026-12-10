@@ -21,8 +21,16 @@ urlpatterns = [
     path("categories/", CategoryListView.as_view(), name="api-categories"),
     path("agents/", AgentListView.as_view(), name="api-agents"),
     path("dashboard/", DashboardSummaryView.as_view(), name="api-dashboard"),
-    path("exports/tickets/", TicketExportCreateView.as_view(), name="api-ticket-export-create"),
-    path("exports/tickets/<uuid:pk>/", TicketExportDetailView.as_view(), name="api-ticket-export-detail"),
+    path(
+        "exports/tickets/",
+        TicketExportCreateView.as_view(),
+        name="api-ticket-export-create",
+    ),
+    path(
+        "exports/tickets/<uuid:pk>/",
+        TicketExportDetailView.as_view(),
+        name="api-ticket-export-detail",
+    ),
     path(
         "exports/tickets/<uuid:pk>/download/",
         TicketExportDownloadView.as_view(),

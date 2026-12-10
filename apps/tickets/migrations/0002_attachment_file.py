@@ -1,4 +1,3 @@
-import django.db.models.deletion
 from django.db import migrations, models
 
 
@@ -15,7 +14,9 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name="attachment",
             name="file",
-            field=models.FileField(default="", upload_to="ticket_attachments/", verbose_name="Tệp đính kèm"),
+            field=models.FileField(
+                default="", upload_to="ticket_attachments/", verbose_name="Tệp đính kèm"
+            ),
             preserve_default=False,
         ),
     ]

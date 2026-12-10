@@ -83,6 +83,41 @@ weeks 4–8. They were recorded on 2026-12-10 as a retrospective backfill and
 are not historical weekly snapshots. Local Word reports and demo screenshots
 are excluded from Git because they contain student information.
 
+### Technology and curriculum status
+
+- **Backend:** Django 5.2, Django REST Framework 3.16.
+- **API authentication:** Session/CSRF remains for the React application; JWT access
+  and refresh endpoints are available under `/api/auth/token/`.
+- **API documentation:** OpenAPI and Swagger are available at `/api/schema/` and
+  `/api/docs/`.
+- **Frontend:** React 19/TypeScript/Vite is implemented; the curriculum normally
+  prescribes Django templates plus HTMX at weeks 9–11. React is an extension and
+  differs from the base frontend track.
+- **Database/cache:** PostgreSQL and Redis.
+- **Background tasks:** Celery worker and Beat.
+- **Packaging:** Docker, Docker Compose and GitHub Actions CI.
+
+## Docker
+
+```powershell
+Copy-Item .env.example .env
+docker compose up --build
+docker compose run --rm web python manage.py migrate
+```
+
+The web service is exposed on `http://127.0.0.1:8000`.
+
+## Test and coverage
+
+```powershell
+python manage.py test apps.tickets.tests --settings=config.settings.test
+coverage run --source=apps manage.py test apps.tickets.tests --settings=config.settings.test
+coverage report --show-missing
+ruff check .
+npm run build
+npm run lint
+```
+
 ## Repository hygiene
 
 `.env`, Python environments, generated frontend assets, uploaded media, and

@@ -34,7 +34,7 @@ class AttachmentSerializer(serializers.ModelSerializer):
         fields = ["id", "name", "url", "created_at"]
         read_only_fields = fields
 
-    def get_url(self, attachment):
+    def get_url(self, attachment) -> str | None:
         request = self.context.get("request")
         if not attachment.file:
             return None
@@ -55,9 +55,7 @@ class TicketSerializer(serializers.ModelSerializer):
     assignee = UserSummarySerializer(read_only=True)
     assignee_id = serializers.PrimaryKeyRelatedField(
         source="assignee",
-        queryset=User.objects.filter(
-            role__in=[User.Role.AGENT, User.Role.MANAGER]
-        ),
+        queryset=User.objects.filter(role__in=[User.Role.AGENT, User.Role.MANAGER]),
         required=False,
         allow_null=True,
         write_only=True,
@@ -95,7 +93,5 @@ class TicketSerializer(serializers.ModelSerializer):
 
 class AssignmentSerializer(serializers.Serializer):
     assignee_id = serializers.PrimaryKeyRelatedField(
-        queryset=User.objects.filter(
-            role__in=[User.Role.AGENT, User.Role.MANAGER]
-        )
+        queryset=User.objects.filter(role__in=[User.Role.AGENT, User.Role.MANAGER])
     )
