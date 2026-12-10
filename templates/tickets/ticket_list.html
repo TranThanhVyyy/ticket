@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="page-header">
+  <div class="page-header-copy">
+    <p class="eyebrow">Không gian hỗ trợ</p>
+    <h1>Ticket</h1>
+    <p class="page-description">Theo dõi và xử lý các yêu cầu hỗ trợ của bạn.</p>
+  </div>
+  <a href="{% url 'tickets:create' %}" class="button button-primary">＋ Tạo ticket</a>
+</header>
+
+<form method="get" class="filters" role="search" aria-label="Tìm và lọc ticket">
+  <label class="visually-hidden" for="ticket-search">Tìm ticket</label>
+  <input id="ticket-search" type="search" name="q" value="{{ filters.q }}" class="field" placeholder="Tìm theo tiêu đề, mô tả hoặc danh mục">
+  <label class="visually-hidden" for="status-filter">Lọc theo trạng thái</label>
+  <select id="status-filter" name="status" class="field">
+      <option value="">Tất cả trạng thái</option>
+      {% for value,label in status_choices %}
+        <option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+  </select>
+  <label class="visually-hidden" for="priority-filter">Lọc theo mức ưu tiên</label>
+  <select id="priority-filter" name="priority" class="field">
+      <option value="">Tất cả mức ưu tiên</option>
+      {% for value,label in priority_choices %}
+        <option value="{{ value }}" {% if filters.priority == value|stringformat:"s" %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+  </select>
+  <div class="filter-actions">
+    <button class="button button-primary" type="submit">Lọc</button>
+    {% if filters.q or filters.status or filters.priority %}
+      <a class="button button-quiet" href="{% url 'tickets:list' %}">Xóa lọc</a>
+    {% endif %}
+  </div>
+</form>
+
+<section class="panel table-card" aria-label="Danh sách ticket">
+  <div class="table-scroll">
+  <table class="ticket-table">
+    <thead class="table-light">
+      <tr>
+        <th>Ticket</th>
+        <th>Trạng thái</th>
+        <th>Ưu tiên</th>
+        <th>Người yêu cầu</th>
+        <th>Phụ trách</th>
+        <th>Ngày tạo</th>
+        <th>Thao tác</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for t in tickets %}
+      <tr>
+        <td>
+          <a href="{% url 'tickets:detail' t.id %}" class="ticket-title">{{ t.title }}</a>
+          <span class="ticket-id">#{{ t.id|truncatechars:13 }}</span>
+        </td>
+        <td><span class="badge status-{{ t.status }}">{{ t.get_status_display }}</span></td>
+        <td><span class="badge priority-{{ t.priority }}">{{ t.get_priority_display }}</span></td>
+        <td>{{ t.created_by.username }}</td>
+        <td class="muted">{{ t.assignee.username|default:"Chưa gán" }}</td>
+        <td class="muted">{{ t.created_at|date:"j M Y" }}</td>
+        <td>
+          <a href="{% url 'tickets:detail' t.id %}" class="button button-sm">Mở</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="7" class="empty-state">Chưa có ticket nào khớp với bộ lọc.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <footer class="table-footer">
+    <span>{{ page_obj.paginator.count }} ticket</span>
+    <span>Trang {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+  </footer>
+</section>
+
+{% if page_obj.has_other_pages %}
+  <nav class="pagination" aria-label="Phân trang ticket">
+    <span>Trang {{ page_obj.number }} trên {{ page_obj.paginator.num_pages }}</span>
+    <div class="pagination-actions">
+      {% if page_obj.has_previous %}
+        <a class="button button-sm" href="?q={{ filters.q|urlencode }}&status={{ filters.status|urlencode }}&priority={{ filters.priority|urlencode }}&page={{ page_obj.previous_page_number }}">Trước</a>
+      {% endif %}
+      {% if page_obj.has_next %}
+        <a class="button button-sm" href="?q={{ filters.q|urlencode }}&status={{ filters.status|urlencode }}&priority={{ filters.priority|urlencode }}&page={{ page_obj.next_page_number }}">Tiếp</a>
+      {% endif %}
+    </div>
+  </nav>
+{% endif %}
+{% endblock %}

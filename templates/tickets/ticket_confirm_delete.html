@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Xác nhận xóa · TicketDesk{% endblock %}
+{% block content %}
+<section class="panel confirm-card">
+  <p class="eyebrow">Thao tác quản lý</p>
+  <h1>Xóa ticket này?</h1>
+  <p class="page-description">Hành động này sẽ xóa ticket khỏi danh sách quản lý.</p>
+  <div class="confirm-summary">
+    <strong>#{{ object.id|truncatechars:13 }} · {{ object.title }}</strong>
+  </div>
+  <p>Bạn có chắc chắn muốn xóa ticket này? Không thể hoàn tác thao tác sau khi xác nhận.</p>
+  <form method="post" class="form-footer">
+    {% csrf_token %}
+    <button type="submit" class="button button-danger">Xóa ticket</button>
+    <a href="{% url 'tickets:detail' object.id %}" class="button">Hủy, quay lại chi tiết</a>
+  </form>
+</section>
+{% endblock %}

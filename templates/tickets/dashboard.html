@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Tổng quan · TicketDesk{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div class="page-header-copy">
+    <p class="eyebrow">Hoạt động hỗ trợ</p>
+    <h1>Tổng quan</h1>
+    <p class="page-description">Tình hình tiếp nhận và xử lý ticket.</p>
+  </div>
+  <a href="{% url 'tickets:list' %}" class="button">Xem danh sách ticket</a>
+</header>
+
+<section class="kpi-grid" aria-label="Thống kê ticket">
+  <article class="kpi-card"><p class="kpi-label">Tổng ticket</p><p class="kpi-value">{{ totals.total }}</p></article>
+  <article class="kpi-card"><p class="kpi-label">Mới</p><p class="kpi-value">{{ totals.new }}</p></article>
+  <article class="kpi-card"><p class="kpi-label">Đang xử lý</p><p class="kpi-value">{{ totals.in_progress }}</p></article>
+  <article class="kpi-card"><p class="kpi-label">Đã xử lý</p><p class="kpi-value">{{ totals.resolved }}</p></article>
+  <article class="kpi-card"><p class="kpi-label">Đã đóng</p><p class="kpi-value">{{ totals.closed }}</p></article>
+</section>
+
+<section class="panel">
+  <div class="panel-heading">
+    <div>
+      <h2>Ticket theo nhân viên phụ trách</h2>
+      <p class="page-description">Số lượng ticket đang được giao cho từng người.</p>
+    </div>
+  </div>
+  <div class="table-scroll">
+    <table class="ticket-table dashboard-table">
+      <thead><tr><th>Nhân viên</th><th>Số ticket</th></tr></thead>
+      <tbody>
+        {% for row in agent_counts %}
+          <tr><td>{{ row.username }}</td><td>{{ row.total }}</td></tr>
+        {% empty %}
+          <tr><td colspan="2" class="empty-state">Chưa có ticket được gán.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

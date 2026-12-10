@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{% if object %}Chỉnh sửa ticket{% else %}Tạo ticket mới{% endif %} · TicketDesk{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div class="page-header-copy">
+    <p class="eyebrow"><a href="{% url 'tickets:list' %}">Ticket</a> / Yêu cầu hỗ trợ</p>
+    <h1>{% if object %}Cập nhật ticket{% else %}Tạo ticket mới{% endif %}</h1>
+    <p class="page-description">Mô tả vấn đề để đội hỗ trợ có thể giúp bạn.</p>
+  </div>
+</header>
+
+<section class="panel form-card">
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <div class="form-fields">{{ form.as_div }}</div>
+    <p class="muted">Sau khi lưu, bạn có thể theo dõi trạng thái và trao đổi trong trang chi tiết ticket.</p>
+    <div class="form-footer">
+      <button type="submit" class="button button-primary">{% if object %}Lưu thay đổi{% else %}Tạo ticket{% endif %}</button>
+      <a href="{% url 'tickets:list' %}" class="button">Hủy</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Đăng nhập · TicketDesk{% endblock %}
+{% block content %}
+<div class="auth-layout">
+  <section class="panel auth-card">
+    <p class="eyebrow">TicketDesk</p>
+    <h1>Đăng nhập</h1>
+    <p class="form-intro">Đăng nhập để xem và xử lý ticket của bạn.</p>
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-fields">{{ form.as_div }}</div>
+      <button type="submit" class="button button-primary">Đăng nhập</button>
+    </form>
+  </section>
+</div>
+{% endblock %}
