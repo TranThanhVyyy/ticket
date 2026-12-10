@@ -1,4 +1,9 @@
 [lint]
 # Django settings intentionally use star imports to compose environments, and
 # benchmark scripts import Django models after django.setup().
-ignore = ["RUF012", "F403", "E402"]
+ignore = ["RUF012"]
+per-file-ignores = {
+  "config/settings/*.py" = ["F403", "F405"],
+  "tools/benchmark_dashboard.py" = ["E402"],
+  "tools/benchmark_postgresql.py" = ["E402"],
+}
