@@ -36,7 +36,7 @@ Login: `http://127.0.0.1:8000/accounts/login/`; Swagger: `http://127.0.0.1:8000/
 
 ## 4. Kết quả đã xác minh
 
-- 20/20 pytest PASS trên test settings SQLite.
+- 22/22 pytest PASS trên test settings SQLite.
 - Coverage: 84% tổng package `apps`.
 - Ruff: PASS; Django check/migrations: PASS.
 - Docker Compose: web, PostgreSQL, Redis, Worker, Beat chạy được.

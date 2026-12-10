@@ -237,6 +237,12 @@ class TicketResolveView(LoginRequiredMixin, TicketQuerysetMixin, View):
             raise PermissionDenied(
                 "Chỉ nhân viên hỗ trợ hoặc quản lý mới được chuyển sang Đã xử lý."
             )
+        if ticket.status != Ticket.Status.IN_PROGRESS:
+            raise PermissionDenied(
+                "Chỉ ticket đang được xử lý mới có thể chuyển sang Đã xử lý."
+            )
+        if request.user.role == User.Role.AGENT and ticket.assignee_id != request.user.pk:
+            raise PermissionDenied("Nhân viên chỉ được xử lý ticket được giao cho mình.")
         ticket.status = Ticket.Status.RESOLVED
         ticket.save(update_fields=["status", "updated_at"])
         queue_ticket_change_email(ticket.pk, request.user.pk, "đã được xử lý")

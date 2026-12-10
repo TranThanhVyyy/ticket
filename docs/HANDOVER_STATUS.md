@@ -13,7 +13,7 @@
 - Initial `manage.py test` result: 0 tests discovered (Django's default test discovery does not match the repository's `tests.py` layout).
 - Initial pytest result: collection failed because `apps` was not a Python package. Added `apps/__init__.py` to restore the intended `apps.tickets` import path.
 - Ruff initially found one unused `statistics` import in `tools/benchmark_postgresql.py`; removed it.
-- Final pytest result: 20 tests passed; coverage is 84% total for `apps`.
+- Final pytest result: 22 tests passed; coverage is 84% total for `apps`.
 - Final Ruff result: all checks passed.
 - Docker Compose configuration is valid; web, PostgreSQL, Redis, Celery worker and Beat are running locally.
 - Final MUST follow-up: added requirements/design artifacts, a Ticket composite index with an N+1 regression test, and an optional Mailpit SMTP sandbox. The suite now has 20 passing tests.

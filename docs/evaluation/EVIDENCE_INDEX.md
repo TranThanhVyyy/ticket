@@ -11,7 +11,7 @@
 | W5-01 | 5 | PostgreSQL ORM/benchmark | `tools/benchmark_postgresql.py` | benchmark command | `docs/evaluation/TEST_RESULTS.md` | `28f3e4d` | PASS |
 | W5-02 | 5 | N+1/index/transaction | `apps/tickets/models.py`, migration `0005` | `test_ticket_listing_uses_related_join_without_n_plus_one` | migration + benchmark | `28f3e4d` | PASS |
 | W6-01 | 6 | DRF/JWT/permissions | `apps/tickets/api/`, `apps/accounts/api.py` | JWT/IDOR tests | OpenAPI schema | `28f3e4d` | PASS |
-| W7-01 | 7 | Test/coverage/Ruff/review | `apps/tickets/tests.py`, `pyproject`-equivalent config | `pytest -q`, Ruff | `docs/VERIFICATION_RESULTS.md`, review checklist | `28f3e4d` | PARTIAL |
+| W7-01 | 7 | Test/coverage/Ruff/review | `apps/tickets/tests.py`, `ruff.toml` | `pytest -q`, Ruff | `docs/VERIFICATION_RESULTS.md`, review checklist | `69392ec` | PARTIAL |
 | W8-01 | 8 | Celery/Redis/retry/email | `apps/tickets/tasks.py`, `docker-compose.smtp.yml` | email/on_commit/SLA tests | Mailpit API result | `28f3e4d` | PASS |
 | W8-02 | 8 | Background Excel/Beat | `apps/tickets/tasks.py`, settings schedule | export tests | Compose worker/Beat | `28f3e4d` | PASS |
 | W9-01 | 9 | Template + HTMX | `templates/`, `apps/tickets/views.py` | `test_htmx_filter_returns_ticket_table_partial_only` | `docs/evaluation/TEST_RESULTS.md` | `28f3e4d` | PASS |

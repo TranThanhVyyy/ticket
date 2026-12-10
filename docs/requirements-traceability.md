@@ -16,7 +16,7 @@ sử dụng nội dung giáo trình Full-stack Python/Django Rainscales 2026.
 | W5-02 | 5 | N+1, index, transaction | MUST | Một phần triển khai | Đo before/after và ghi evidence | Cần thực hiện |
 | W6-01 | 6 | DRF, JWT, permission, phân trang/filter | MUST | Hoàn thành code | Test JWT/IDOR | 17 tests + Swagger |
 | W6-02 | 6 | Swagger/OpenAPI và collection API | MUST | Swagger đã có | Kiểm tra bộ test API/Postman/Bruno | docs/openapi |
-| W7-01 | 7 | pytest/test, coverage, Ruff, review | MUST | 20 tests, coverage 84%, Ruff pass; independent review pending | Gửi PR và hoàn tất review độc lập | Coverage report, review checklist |
+| W7-01 | 7 | pytest/test, coverage, Ruff, review | MUST | 22 tests, coverage 84%, Ruff pass; independent review pending | Gửi PR và hoàn tất review độc lập | Coverage report, review checklist |
 | W8-01 | 8 | Celery, Redis, retry, on_commit | MUST | Compose worker đã chạy và export/email thực | Chứng minh retry và log | Worker logs |
 | W8-02 | 8 | Excel chạy nền | MUST | Hoàn thành kiểm chứng Compose | Giữ minh chứng task/file | Worker log/job |
 | W8-03 | 8 | Celery Beat theo lịch | MUST | Đã chạy local/Compose; còn thiếu lịch SLA | Bổ sung lịch nhắc và test | Beat log |

@@ -178,6 +178,16 @@ class TicketViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=["post"])
     def resolve(self, request, pk=None):
         ticket = self.get_object()
+        if request.user.role == User.Role.AGENT and ticket.assignee_id != request.user.pk:
+            return Response(
+                {"detail": "Nhân viên chỉ được xử lý ticket được giao cho mình."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        if ticket.status != Ticket.Status.IN_PROGRESS:
+            return Response(
+                {"detail": "Chỉ ticket đang được xử lý mới có thể chuyển sang Đã xử lý."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         ticket.status = Ticket.Status.RESOLVED
         ticket.save(update_fields=["status", "updated_at"])
         queue_ticket_change_email(ticket.pk, request.user.pk, "đã được xử lý")

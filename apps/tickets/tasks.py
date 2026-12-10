@@ -237,12 +237,9 @@ def remind_overdue_tickets() -> int:
 
     sent_count = 0
     for ticket in overdue.iterator():
-        notified, created = SlaNotification.objects.get_or_create(
-            ticket=ticket,
-            notified_for_date=today,
-            defaults={"recipient_count": len(recipients)},
-        )
-        if not created:
+        if SlaNotification.objects.filter(
+            ticket=ticket, notified_for_date=today
+        ).exists():
             continue
         sent = send_mail(
             subject=f"[TicketDesk] Ticket quá hạn #{str(ticket.pk)[:8]}",
@@ -255,9 +252,12 @@ def remind_overdue_tickets() -> int:
             fail_silently=False,
         )
         if sent:
+            SlaNotification.objects.get_or_create(
+                ticket=ticket,
+                notified_for_date=today,
+                defaults={"recipient_count": len(recipients)},
+            )
             sent_count += 1
-        else:
-            notified.delete()
 
     logger.info(
         "sla_reminder_completed",

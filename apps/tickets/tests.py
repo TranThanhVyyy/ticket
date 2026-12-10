@@ -1,4 +1,5 @@
 from datetime import timedelta
+import smtplib
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -76,6 +77,19 @@ class TicketWorkflowTests(TestCase):
         self.assertRedirects(response, reverse("tickets:detail", args=[self.ticket.pk]))
         self.ticket.refresh_from_db()
         self.assertEqual(self.ticket.status, Ticket.Status.RESOLVED)
+
+    def test_agent_cannot_resolve_unassigned_ticket(self):
+        other_agent = User.objects.create_user(
+            username="other-agent", password="pass123", role=User.Role.AGENT
+        )
+        self.ticket.assignee = other_agent
+        self.ticket.status = Ticket.Status.IN_PROGRESS
+        self.ticket.save()
+        self.client.force_login(self.agent)
+        response = self.client.post(reverse("tickets:resolve", args=[self.ticket.pk]))
+        self.assertEqual(response.status_code, 403)
+        self.ticket.refresh_from_db()
+        self.assertEqual(self.ticket.status, Ticket.Status.IN_PROGRESS)
 
     def test_customer_can_close_resolved_ticket(self):
         self.ticket.status = Ticket.Status.RESOLVED
@@ -376,6 +390,23 @@ class WeekEightWorkflowTests(TestCase):
         self.assertEqual(remind_overdue_tickets.run(), 0)
         self.assertEqual(SlaNotification.objects.count(), 1)
         self.assertEqual(len(mail.outbox), 1)
+
+    @override_settings(TICKET_NOTIFICATION_EMAIL="")
+    def test_sla_retry_can_send_after_smtp_failure(self):
+        self.manager.email = "manager@example.test"
+        self.manager.save(update_fields=["email"])
+        self.ticket.created_at = timezone.now() - timedelta(days=4)
+        self.ticket.save(update_fields=["created_at"])
+        with patch(
+            "apps.tickets.tasks.send_mail",
+            side_effect=[smtplib.SMTPException("temporary failure"), 1],
+        ) as send:
+            with self.assertRaises(smtplib.SMTPException):
+                remind_overdue_tickets.run()
+            self.assertEqual(SlaNotification.objects.count(), 0)
+            self.assertEqual(remind_overdue_tickets.run(), 1)
+            self.assertEqual(SlaNotification.objects.count(), 1)
+            self.assertEqual(send.call_count, 2)
 
     def test_customers_cannot_request_ticket_exports(self):
         client = APIClient()
