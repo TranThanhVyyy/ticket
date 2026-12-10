@@ -65,4 +65,15 @@ Tỷ lệ theo RTM hiện tại: **11/13 MUST PASS = 84,62%**. Không chuyển G
 
 ## 6. Giới hạn đánh giá
 
+### Cập nhật tuần 9
+
+Giáo trình tuần 9 yêu cầu frontend căn bản bằng Django Template + HTMX. Minh chứng trên nhánh `feat/week-09`:
+
+- `docs/weekly/WEEK_09.md`
+- `reports/FINAL_SUBMISSION_CURRICULUM/Tuan_09/Artifacts/WEEK_09_FRONTEND_TRACE.md`
+- `reports/FINAL_SUBMISSION_CURRICULUM/Tuan_09/MinhChung/WEEK_09_TEST_EVIDENCE.md`
+- `templates/base.html`, `templates/tickets/` và `apps/tickets/static/tickets/css/ticketdesk.css`
+
+Các yêu cầu tuần 9 được đối chiếu từ mã nguồn hiện có; không tự nâng GIT-01 hoặc W7-01 khi chưa có review/approval độc lập.
+
 PR chưa tồn tại; GitHub API không báo PR nào cho cặp branch này. Nhánh mặc định repository hiện là `evidence-verification`, không phải `main`. Việc tạo PR, đổi default branch và approval cần quyền GitHub/mentor ngoài workspace.

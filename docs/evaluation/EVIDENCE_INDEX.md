@@ -15,3 +15,11 @@
 | W8-01 | 8 | Celery/Redis/retry/email | `apps/tickets/tasks.py`, `docker-compose.smtp.yml` | email/on_commit/SLA tests | Mailpit API result | `28f3e4d` | PASS |
 | W8-02 | 8 | Background Excel/Beat | `apps/tickets/tasks.py`, settings schedule | export tests | Compose worker/Beat | `28f3e4d` | PASS |
 | W9-01 | 9 | Template + HTMX | `templates/`, `apps/tickets/views.py` | `test_htmx_filter_returns_ticket_table_partial_only` | `docs/evaluation/TEST_RESULTS.md` | `28f3e4d` | PASS |
+
+## Week 09 supplementary evidence
+
+- Report: `reports/FINAL_SUBMISSION_CURRICULUM/Tuan_09/TranThanhVy - Bao cao - Tuan 09.docx`
+- Work log: `reports/FINAL_SUBMISSION_CURRICULUM/Tuan_09/TranThanhVy - NKCV - Tuan 09.docx`
+- Artifact: `reports/FINAL_SUBMISSION_CURRICULUM/Tuan_09/Artifacts/WEEK_09_FRONTEND_TRACE.md`
+- Test evidence: `reports/FINAL_SUBMISSION_CURRICULUM/Tuan_09/MinhChung/WEEK_09_TEST_EVIDENCE.md`
+- Weekly summary: `docs/weekly/WEEK_09.md`
