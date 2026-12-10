@@ -10,3 +10,4 @@
 | 6 | DRF/JWT | `apps/tickets/api/`, OpenAPI |
 | 7 | Testing/chất lượng | pytest, coverage, Ruff, review pending |
 | 8 | Background/integration | Celery tasks, Beat, Redis, Mailpit, SLA |
+| 9 | Frontend căn bản | `docs/weekly/WEEK_09.md`, `templates/`, HTMX partial test, responsive CSS |
