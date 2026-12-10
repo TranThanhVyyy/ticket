@@ -1,7 +1,6 @@
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
-
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 REPORTS = PROJECT_ROOT.parent / "reports"
 SOURCE = REPORTS / "FINAL_SUBMISSION_CURRICULUM"

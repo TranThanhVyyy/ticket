@@ -1,2 +1,4 @@
 [lint]
-ignore = ["RUF012"]
+# Django settings intentionally use star imports to compose environments, and
+# benchmark scripts import Django models after django.setup().
+ignore = ["RUF012", "F403", "E402"]
