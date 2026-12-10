@@ -1,5 +1,5 @@
-from datetime import timedelta
 import smtplib
+from datetime import timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
