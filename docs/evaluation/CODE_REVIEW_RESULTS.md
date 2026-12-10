@@ -1,15 +1,9 @@
 # Code review results
 
-Trạng thái: **CHỜ REVIEW ĐỘC LẬP**.
+Status: **WAITING FOR INDEPENDENT REVIEW**.
 
-Không có PR trên GitHub cho `feat/complete-must-requirements` → `main` tại thời điểm kiểm tra. Không có GitHub CLI/token trong môi trường, nên không ghi số PR, reviewer, comment hoặc approval giả.
+PR #1 was merged into `evidence-verification`, not `main`, and its reviews/comments lists are empty. CI for commit `76f73aa` failed at Ruff. The failure was reproduced locally with Ruff 0.11 and fixed in the follow-up branch; GitHub CI has not rerun for that fix.
 
-Reviewer cần kiểm tra:
+Review scope: Django Template + HTMX, authentication/authorization, workflow, PostgreSQL/index/N+1/transaction, Celery/Redis/Beat/SLA, SMTP sandbox, Docker, tests, coverage, Ruff, secrets, RTM and evidence correctness.
 
-- Django Template + HTMX, authentication/authorization và workflow.
-- Migration/index/N+1 query/transaction.
-- Celery, Redis, Beat, SLA và SMTP sandbox.
-- Docker, test, coverage, Ruff và bảo mật secret.
-- Tính đúng của RTM, artifact và minh chứng.
-
-Chỉ sau khi có review/approval thật mới cập nhật GIT-01 và W7-01.
+GIT-01 and W7-01 remain PARTIAL until an independent reviewer approves the correct `main`-based PR.
