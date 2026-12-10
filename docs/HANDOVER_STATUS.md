@@ -2,7 +2,7 @@
 
 ## Current state (2026-12-10)
 
-- Current branch: `main` (fast-forwarded from `refactor/django-template-htmx`).
+- Baseline branch: `main`; current follow-up branch: `feat/complete-must-requirements`.
 - The working tree contains the inherited Django Template + HTMX refactor, SLA migration/task, benchmark script, architecture and RTM documents. No reset, clean, or history rewrite was performed.
 - The old React/Vite frontend is removed from the working tree as part of the inherited refactor; the Django API remains available.
 
