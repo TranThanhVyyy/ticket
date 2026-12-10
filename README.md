@@ -59,9 +59,8 @@ Các service:
 ## Kiểm thử
 
 ```powershell
-python manage.py test apps.tickets.tests --settings=config.settings.test
-coverage run --source=apps manage.py test apps.tickets.tests --settings=config.settings.test
-coverage report --show-missing
+python -m pytest -q
+python -m coverage report --show-missing
 ruff check .
 docker compose config
 docker compose ps

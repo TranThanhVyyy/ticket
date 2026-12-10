@@ -8,6 +8,6 @@
 - [x] Re-run pytest and coverage (19 passed, 84% total app coverage).
 - [x] Re-run Ruff and targeted Django checks.
 - [x] Validate Docker Compose config/status.
-- [ ] Verify test execution workbook and evidence links.
+- [x] Verify test execution workbook and evidence links.
 - [x] Verify final curriculum archive contents and regenerate from the accepted folder (34 files; ZIP integrity passed).
-- [ ] Commit verified changes and push current branch.
+- [x] Commit verified changes and push current branch.

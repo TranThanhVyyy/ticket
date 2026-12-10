@@ -13,3 +13,6 @@ Date: 2026-12-10 (Asia/Saigon)
 | Coverage | PASS | 84% total for `apps` (current run). |
 | Docker/Compose | PASS | Config valid; web/db/redis/worker/beat running locally. |
 | SMTP | NOT RUN | Requires provider/sandbox credentials. |
+| HTTP login page | PASS | `http://127.0.0.1:8000/accounts/login/` returned 200. |
+| Swagger UI | PASS | `http://127.0.0.1:8000/api/docs/` returned 200. |
+| OpenAPI schema | PASS | `http://127.0.0.1:8000/api/schema/` returned 200. |

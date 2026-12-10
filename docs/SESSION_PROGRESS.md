@@ -11,3 +11,4 @@
 - Re-ran validation: pytest 19 passed, coverage 84%, Ruff passed, Compose services healthy/running.
 - Corrected duplicate header and stale test/coverage wording in `reports/FINAL_SUBMISSION_CURRICULUM/KiemThu/TestExecutionReport.xlsx`.
 - Repacked `TranThanhVy_RS183137_TicketDesk_Curriculum_Final.zip` from the accepted folder; 34 files, integrity check passed.
+- Final acceptance pass: corrected stale 85% wording to 84%, updated RTM statuses, added `TongKet/NghiemThuCuoiCung.md`, verified login/Swagger/OpenAPI HTTP endpoints, and repacked ZIP with 35 files.

@@ -2,7 +2,7 @@
 
 ## Current state (2026-12-10)
 
-- Current branch: `refactor/django-template-htmx`.
+- Current branch: `main` (fast-forwarded from `refactor/django-template-htmx`).
 - The working tree contains the inherited Django Template + HTMX refactor, SLA migration/task, benchmark script, architecture and RTM documents. No reset, clean, or history rewrite was performed.
 - The old React/Vite frontend is removed from the working tree as part of the inherited refactor; the Django API remains available.
 
@@ -21,11 +21,10 @@
 
 The handover began with 41 tracked paths changed (including the frontend removal) plus untracked Django templates, SLA migration, static CSS, architecture/RTM documents and benchmark tooling. Existing reports and evidence under `reports/FINAL_SUBMISSION_CURRICULUM` were preserved.
 
-## Remaining priority
+## Final acceptance follow-up
 
-1. Inspect the curriculum submission workbook and regenerate the final ZIP only after confirming its contents.
-2. Reconcile RTM statuses with the verified evidence and limitations.
-3. Commit/push only the verified changes on the current branch; do not rewrite history.
+1. Keep SMTP/public deployment limitations explicitly marked for student/mentor confirmation.
+2. Reconcile any report wording that still says 85% coverage with the current 84% total-app run.
 
 ## Blockers / limitations
 
