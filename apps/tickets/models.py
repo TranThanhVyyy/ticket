@@ -56,6 +56,9 @@ class Ticket(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+        indexes = [
+            models.Index(fields=["status", "-created_at"], name="ticket_status_created_idx"),
+        ]
 
     def __str__(self) -> str:
         return f"#{str(self.id)[:8]} {self.title}"

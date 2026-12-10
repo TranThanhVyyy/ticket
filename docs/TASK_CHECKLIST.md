@@ -11,3 +11,7 @@
 - [x] Verify test execution workbook and evidence links.
 - [x] Verify final curriculum archive contents and regenerate from the accepted folder (34 files; ZIP integrity passed).
 - [x] Commit verified changes and push current branch.
+- [x] Add local requirements/design artifacts for W2/W3.
+- [x] Add indexed query and N+1 regression coverage for W5.
+- [x] Add optional Mailpit SMTP sandbox and verify one delivered message.
+- [ ] Obtain independent mentor/reviewer approval for GIT-01/W7-01.

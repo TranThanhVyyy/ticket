@@ -16,6 +16,7 @@
 - Final pytest result: 19 tests passed; coverage is 84% total for `apps`.
 - Final Ruff result: all checks passed.
 - Docker Compose configuration is valid; web, PostgreSQL, Redis, Celery worker and Beat are running locally.
+- Final MUST follow-up: added requirements/design artifacts, a Ticket composite index with an N+1 regression test, and an optional Mailpit SMTP sandbox. The suite now has 20 passing tests.
 
 ## Inherited changes
 

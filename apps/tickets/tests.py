@@ -384,3 +384,27 @@ class WeekEightWorkflowTests(TestCase):
         response = client.post("/api/exports/tickets/")
 
         self.assertEqual(response.status_code, 403)
+
+    def test_ticket_listing_uses_related_join_without_n_plus_one(self):
+        Ticket.objects.create(
+            title="Ticket join test",
+            description="Verify select_related query plan",
+            category=self.category,
+            created_by=self.customer,
+            assignee=self.agent,
+        )
+        queryset = Ticket.objects.select_related(
+            "category", "created_by", "assignee"
+        ).order_by("created_at")
+        with self.assertNumQueries(1):
+            rows = list(queryset)
+            [
+                (
+                    row.category.name,
+                    row.created_by.username,
+                    row.assignee.username if row.assignee else None,
+                )
+                for row in rows
+            ]
+
+        self.assertGreaterEqual(len(rows), 2)
