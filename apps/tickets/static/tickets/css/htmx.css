@@ -1,0 +1,15 @@
+.htmx-indicator {
+  display: none;
+  margin: 8px 0;
+  color: #56627a;
+  font-size: 13px;
+}
+
+.htmx-request.htmx-indicator,
+.htmx-indicator.htmx-request {
+  display: block;
+}
+
+.htmx-request {
+  cursor: wait;
+}

@@ -125,3 +125,24 @@ class TicketExportJob(models.Model):
 
     def __str__(self) -> str:
         return f"Ticket export {self.id} ({self.status})"
+
+
+class SlaNotification(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    ticket = models.ForeignKey(
+        Ticket,
+        on_delete=models.CASCADE,
+        related_name="sla_notifications",
+    )
+    notified_for_date = models.DateField()
+    recipient_count = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["ticket", "notified_for_date"],
+                name="unique_ticket_sla_notification_per_day",
+            )
+        ]

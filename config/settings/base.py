@@ -133,10 +133,6 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
-FRONTEND_DIST_DIR = BASE_DIR / "frontend" / "dist"
-if FRONTEND_DIST_DIR.is_dir():
-    STATICFILES_DIRS = [FRONTEND_DIST_DIR]
-
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
@@ -151,6 +147,10 @@ CELERY_BEAT_SCHEDULE = {
     "cleanup-expired-ticket-exports": {
         "task": "apps.tickets.tasks.cleanup_expired_ticket_exports",
         "schedule": crontab(hour=2, minute=0),
+    },
+    "remind-overdue-tickets": {
+        "task": "apps.tickets.tasks.remind_overdue_tickets",
+        "schedule": crontab(hour=8, minute=0),
     },
 }
 TICKET_EXPORT_RETENTION_DAYS = 7

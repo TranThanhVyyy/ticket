@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied
 from django.db.models import Q
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.views import View
@@ -38,6 +39,11 @@ class TicketListView(LoginRequiredMixin, TicketQuerysetMixin, ListView):
     paginate_by = 20
     template_name = "tickets/ticket_list.html"
     context_object_name = "tickets"
+
+    def get_template_names(self):
+        if self.request.headers.get("HX-Request") == "true":
+            return ["tickets/partials/ticket_table.html"]
+        return [self.template_name]
 
     def get_queryset(self):
         queryset = super().get_queryset()
@@ -162,6 +168,12 @@ class TicketCommentView(LoginRequiredMixin, TicketQuerysetMixin, View):
             comment.save()
             queue_ticket_change_email(ticket.pk, request.user.pk, "có bình luận mới")
             messages.success(request, "Đã thêm bình luận.")
+            if request.headers.get("HX-Request") == "true":
+                response = HttpResponse()
+                response["HX-Redirect"] = reverse_lazy(
+                    "tickets:detail", kwargs={"pk": ticket.pk}
+                )
+                return response
         else:
             for error in form.errors.values():
                 messages.error(request, error)
@@ -180,6 +192,12 @@ class TicketAttachmentView(LoginRequiredMixin, TicketQuerysetMixin, View):
             attachment.ticket = ticket
             attachment.save()
             messages.success(request, "Đã tải tệp đính kèm.")
+            if request.headers.get("HX-Request") == "true":
+                response = HttpResponse()
+                response["HX-Redirect"] = reverse_lazy(
+                    "tickets:detail", kwargs={"pk": ticket.pk}
+                )
+                return response
         else:
             for error in form.errors.values():
                 messages.error(request, error)
@@ -203,6 +221,12 @@ class TicketAssignView(LoginRequiredMixin, TicketQuerysetMixin, View):
         ticket.save(update_fields=["assignee", "status", "updated_at"])
         queue_ticket_change_email(ticket.pk, request.user.pk, "được giao xử lý")
         messages.success(request, f"Đã gán ticket cho {assignee.username}.")
+        if request.headers.get("HX-Request") == "true":
+            response = HttpResponse()
+            response["HX-Redirect"] = reverse_lazy(
+                "tickets:detail", kwargs={"pk": ticket.pk}
+            )
+            return response
         return redirect("tickets:detail", pk=ticket.pk)
 
 
@@ -217,6 +241,12 @@ class TicketResolveView(LoginRequiredMixin, TicketQuerysetMixin, View):
         ticket.save(update_fields=["status", "updated_at"])
         queue_ticket_change_email(ticket.pk, request.user.pk, "đã được xử lý")
         messages.success(request, "Đã chuyển ticket sang trạng thái Đã xử lý.")
+        if request.headers.get("HX-Request") == "true":
+            response = HttpResponse()
+            response["HX-Redirect"] = reverse_lazy(
+                "tickets:detail", kwargs={"pk": ticket.pk}
+            )
+            return response
         return redirect("tickets:detail", pk=ticket.pk)
 
 
@@ -237,6 +267,12 @@ class TicketCloseView(LoginRequiredMixin, TicketQuerysetMixin, View):
         ticket.save(update_fields=["status", "updated_at"])
         queue_ticket_change_email(ticket.pk, request.user.pk, "đã được đóng")
         messages.success(request, "Đã đóng ticket.")
+        if request.headers.get("HX-Request") == "true":
+            response = HttpResponse()
+            response["HX-Redirect"] = reverse_lazy(
+                "tickets:detail", kwargs={"pk": ticket.pk}
+            )
+            return response
         return redirect("tickets:detail", pk=ticket.pk)
 
 

@@ -1,3 +1,4 @@
+from datetime import timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -8,13 +9,18 @@ from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.accounts.models import User
 
 from .dashboard import _build_dashboard_summary, get_dashboard_summary
-from .models import Category, Ticket, TicketExportJob
-from .tasks import generate_ticket_export, send_ticket_change_email
+from .models import Category, SlaNotification, Ticket, TicketExportJob
+from .tasks import (
+    generate_ticket_export,
+    remind_overdue_tickets,
+    send_ticket_change_email,
+)
 
 
 class TicketWorkflowTests(TestCase):
@@ -112,6 +118,19 @@ class TicketWorkflowTests(TestCase):
             {"q": "khởi động", "priority": Ticket.Priority.HIGH},
         )
         self.assertContains(response, "Máy tính không khởi động")
+
+    def test_htmx_filter_returns_ticket_table_partial_only(self):
+        self.client.force_login(self.manager)
+
+        response = self.client.get(
+            reverse("tickets:list"),
+            {"q": "khởi động"},
+            HTTP_HX_REQUEST="true",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Máy tính không khởi động")
+        self.assertNotContains(response, "TicketDesk")
 
     def test_api_customer_only_sees_own_tickets(self):
         another_customer = User.objects.create_user(
@@ -342,6 +361,21 @@ class WeekEightWorkflowTests(TestCase):
                 "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
             )
             self.assertTrue(b"PK" in b"".join(download.streaming_content)[:4])
+
+    @override_settings(TICKET_NOTIFICATION_EMAIL="")
+    def test_sla_reminder_is_sent_once_per_ticket_per_day(self):
+        self.manager.email = "manager@example.test"
+        self.manager.save(update_fields=["email"])
+        self.ticket.created_at = timezone.now() - timedelta(days=4)
+        self.ticket.save(update_fields=["created_at"])
+
+        sent = remind_overdue_tickets.run()
+
+        self.assertEqual(sent, 1)
+        self.assertEqual(SlaNotification.objects.count(), 1)
+        self.assertEqual(remind_overdue_tickets.run(), 0)
+        self.assertEqual(SlaNotification.objects.count(), 1)
+        self.assertEqual(len(mail.outbox), 1)
 
     def test_customers_cannot_request_ticket_exports(self):
         client = APIClient()
