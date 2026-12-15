@@ -76,4 +76,8 @@ Giáo trình tuần 9 yêu cầu frontend căn bản bằng Django Template + HT
 
 Các yêu cầu tuần 9 được đối chiếu từ mã nguồn hiện có; không tự nâng GIT-01 hoặc W7-01 khi chưa có review/approval độc lập.
 
+## Cập nhật workspace tuần 9
+
+Commit ứng viên hiện tại: `dce26ca` trên `feat/week-09`. Workspace đã có 25/25 test PASS, coverage 85% và Ruff 0.17.6 PASS. Minh chứng browser thật nằm trong `reports/FINAL_SUBMISSION_CURRICULUM/Tuan_09/MinhChung/screenshots/`; các ảnh được chụp từ server Django chạy với Docker PostgreSQL và dữ liệu `seed_demo`. PR và review mentor vẫn đang chờ, nên GIT-01/W7-01 giữ PARTIAL.
+
 PR chưa tồn tại; GitHub API không báo PR nào cho cặp branch này. Nhánh mặc định repository hiện là `evidence-verification`, không phải `main`. Việc tạo PR, đổi default branch và approval cần quyền GitHub/mentor ngoài workspace.
