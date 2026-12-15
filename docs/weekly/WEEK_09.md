@@ -18,11 +18,12 @@ Tuần 9 yêu cầu HTML ngữ nghĩa, Flexbox/Grid, template kế thừa, giao 
 
 ## Kiểm thử và minh chứng
 
-- Test suite: 22/22 PASS.
-- Coverage: 84% trong môi trường Linux Python 3.12 tương đương CI.
+- Test suite: 25/25 PASS (22 baseline + 3 kiểm thử frontend/seed mới).
+- Coverage: 85% trong môi trường Windows Python 3.12; pipeline Linux trước đó đạt 84% baseline.
 - Ruff: 0.17.6 PASS.
 - Test `test_htmx_filter_returns_ticket_table_partial_only` xác nhận request HTMX trả partial, không trả toàn bộ layout.
 - Kiểm tra thủ công mã nguồn xác nhận `meta viewport`, media queries, Flexbox/Grid và semantic landmarks.
+- Ảnh chụp thật từ server dev Docker với dữ liệu PostgreSQL đã seed: `reports/FINAL_SUBMISSION_CURRICULUM/Tuan_09/MinhChung/screenshots/` (desktop dashboard, danh sách, HTMX search và mobile menu).
 
 ## Kết quả, hạn chế và kế hoạch
 

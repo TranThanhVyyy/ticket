@@ -8,6 +8,7 @@ from django.conf import settings
 from django.core import mail
 from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.management import call_command
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
@@ -439,3 +440,41 @@ class WeekEightWorkflowTests(TestCase):
             ]
 
         self.assertGreaterEqual(len(rows), 2)
+
+
+class Week09FrontendTests(TestCase):
+    def setUp(self):
+        self.manager = User.objects.create_user(
+            username="week9-manager", password="pass123", role=User.Role.MANAGER
+        )
+        self.customer = User.objects.create_user(
+            username="week9-customer", password="pass123", role=User.Role.CUSTOMER
+        )
+        self.ticket = Ticket.objects.create(
+            title="Frontend verification",
+            description="Responsive UI review",
+            created_by=self.customer,
+        )
+
+    def test_dashboard_exposes_real_stats_api_contract(self):
+        self.client.force_login(self.manager)
+        response = self.client.get(reverse("tickets:dashboard"))
+        self.assertContains(response, 'data-dashboard-stats')
+        self.assertContains(response, 'data-stat="total"')
+        self.assertContains(response, "data-refresh-stats")
+        api_response = self.client.get(reverse("api-dashboard"))
+        self.assertEqual(api_response.status_code, 200)
+        self.assertEqual(api_response.json()["totals"]["total"], 1)
+
+    def test_mobile_menu_and_table_labels_are_present(self):
+        self.client.force_login(self.manager)
+        response = self.client.get(reverse("tickets:list"))
+        self.assertContains(response, 'aria-controls="primary-navigation"')
+        self.assertContains(response, 'data-label="Trạng thái"')
+        self.assertContains(response, "tickets/js/app.js")
+
+    def test_seed_demo_command_is_idempotent(self):
+        call_command("seed_demo", verbosity=0)
+        first_count = Ticket.objects.count()
+        call_command("seed_demo", verbosity=0)
+        self.assertEqual(Ticket.objects.count(), first_count)
